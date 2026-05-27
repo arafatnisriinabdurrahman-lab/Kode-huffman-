@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kode Huffman – Matematika Diskrit</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e2a;
+    --card: #1e2230;
+    --border: #2a2f40;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --accent3: #f472b6;
+    --warn: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --faint: #475569;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --r: 12px;
+    --r2: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,20,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 2rem; height: 56px;
+  }
+  .nav-brand {
+    font-family: var(--font-head);
+    font-weight: 800; font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    margin-right: auto;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 0; }
+  .nav-links a {
+    font-size: 13px; color: var(--muted);
+    text-decoration: none; padding: 0 1rem; height: 56px;
+    display: flex; align-items: center;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .nav-links a:hover { color: var(--text); border-color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    max-width: 860px; margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(110,231,183,.12);
+    border: 1px solid rgba(110,231,183,.25);
+    color: var(--accent);
+    font-size: 11px; font-weight: 500;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: 4px 14px; border-radius: 999px;
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.03em; color: #fff;
+    margin-bottom: 1rem;
+  }
+  h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 560px; margin: 0 auto 2rem;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 14px;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* LAYOUT */
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 2rem 6rem; }
+  section { margin-bottom: 4rem; }
+  h2 {
+    font-family: var(--font-head);
+    font-size: 1.6rem; font-weight: 700;
+    letter-spacing: -0.02em; color: #fff;
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  h2 .num {
+    font-size: .7rem; font-weight: 600;
+    color: var(--accent); border: 1px solid rgba(110,231,183,.3);
+    padding: 2px 8px; border-radius: 4px;
+  }
+  h3 {
+    font-family: var(--font-head);
+    font-size: 1.1rem; font-weight: 600;
+    color: var(--text); margin-bottom: .75rem;
+  }
+  p { color: var(--muted); margin-bottom: .75rem; }
+  strong { color: var(--text); }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card.accent-left { border-left: 3px solid var(--accent); }
+  .card.accent-warn { border-left: 3px solid var(--warn); }
+  .card.accent-pink { border-left: 3px solid var(--accent3); }
+
+  /* STEP LIST */
+  .steps { counter-reset: step; list-style: none; }
+  .steps li {
+    counter-increment: step;
+    display: flex; gap: 1rem;
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step);
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: rgba(110,231,183,.12);
+    border: 1px solid rgba(110,231,183,.3);
+    color: var(--accent); font-weight: 600;
+    font-size: 12px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: var(--bg3); }
+  th {
+    padding: .7rem 1rem; text-align: left;
+    font-family: var(--font-head); font-weight: 600;
+    font-size: .75rem; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: .65rem 1rem;
+    border-bottom: 1px solid rgba(42,47,64,.5);
+    color: var(--text); font-size: 14px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td.mono { font-family: var(--font-mono); color: var(--accent); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 13px; line-height: 1.7;
+    color: #a5f3d4;
+    overflow-x: auto; white-space: pre;
+    margin: .75rem 0;
+  }
+
+  /* FORMULA */
+  .formula {
+    background: rgba(129,140,248,.08);
+    border: 1px solid rgba(129,140,248,.2);
+    border-radius: var(--r2);
+    padding: 1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 14px; color: var(--accent2);
+    margin: .75rem 0; text-align: center;
+  }
+
+  /* SIMULATOR */
+  #sim-section .controls {
+    display: flex; flex-wrap: wrap; gap: .75rem;
+    align-items: flex-end; margin-bottom: 1.25rem;
+  }
+  .input-group { display: flex; flex-direction: column; gap: .35rem; }
+  .input-group label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  input[type=text], textarea {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--r2); color: var(--text);
+    padding: .55rem .85rem; font-family: var(--font-body);
+    font-size: 14px; outline: none;
+    transition: border-color .2s;
+  }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 70px; width: 100%; }
+  .btn {
+    background: rgba(110,231,183,.12);
+    border: 1px solid rgba(110,231,183,.3);
+    color: var(--accent); border-radius: var(--r2);
+    padding: .55rem 1.25rem; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background .2s;
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(110,231,183,.22); }
+  .btn.secondary {
+    background: var(--bg3); border-color: var(--border); color: var(--muted);
+  }
+  .btn.secondary:hover { background: var(--card); color: var(--text); }
+
+  /* OUTPUT PANELS */
+  #freq-out, #tree-out, #code-out, #encoded-out {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: 1rem 1.25rem;
+    margin-bottom: 1rem; min-height: 48px;
+    font-size: 14px;
+  }
+  #tree-out svg { width: 100%; overflow: visible; }
+
+  /* RESULT ROW */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: .75rem; margin-bottom: 1rem; }
+  .result-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: .9rem 1rem;
+  }
+  .result-card .label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .result-card .value { font-family: var(--font-mono); font-size: 1.3rem; color: var(--accent); font-weight: 500; }
+
+  /* TREE SVG */
+  .tree-wrap { overflow-x: auto; padding: .5rem 0; }
+  .tree-node circle { fill: var(--card); stroke: var(--accent2); stroke-width: 1.5; }
+  .tree-node.leaf circle { fill: rgba(110,231,183,.12); stroke: var(--accent); }
+  .tree-node text { fill: var(--text); font-family: var(--font-mono); font-size: 12px; }
+  .tree-node .freq-label { fill: var(--muted); font-size: 10px; }
+  .tree-link { fill: none; stroke: var(--faint); stroke-width: 1.5; }
+  .tree-label { font-family: var(--font-mono); font-size: 11px; fill: var(--warn); }
+
+  /* EXAMPLES */
+  .example-tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--muted); border-radius: var(--r2);
+    padding: .4rem 1rem; font-size: 13px; cursor: pointer;
+    transition: all .2s; font-family: var(--font-body);
+  }
+  .tab-btn.active {
+    background: rgba(110,231,183,.12);
+    border-color: rgba(110,231,183,.3);
+    color: var(--accent);
+  }
+  .example-panel { display: none; }
+  .example-panel.active { display: block; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+    background: rgba(110,231,183,.12); color: var(--accent);
+    border: 1px solid rgba(110,231,183,.2);
+    font-family: var(--font-mono);
+  }
+  .badge.b { background: rgba(129,140,248,.12); color: var(--accent2); border-color: rgba(129,140,248,.2); }
+
+  /* PROOF BOX */
+  .proof-step {
+    display: grid; grid-template-columns: auto 1fr;
+    gap: .5rem 1rem; align-items: start;
+    padding: .85rem 0; border-bottom: 1px solid var(--border);
+  }
+  .proof-step:last-child { border-bottom: none; }
+  .proof-idx {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--muted); flex-shrink: 0; margin-top: 2px;
+  }
+  .proof-text { font-size: 14px; color: var(--muted); }
+  .proof-text strong { color: var(--text); }
+  .proof-text code {
+    font-family: var(--font-mono); font-size: 12px;
+    background: var(--bg3); padding: 1px 5px; border-radius: 4px; color: var(--accent);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--faint); font-size: 13px;
+  }
+
+  @media(max-width:600px) {
+    .nav-links { display: none; }
+    h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#hero">◈ Kode Huffman</a>
+  <div class="nav-links">
+    <a href="#materi">Materi</a>
+    <a href="#algoritma">Algoritma</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#contoh">Contoh Soal</a>
+    <a href="#pembuktian">Pembuktian</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-badge">Matematika Diskrit · Pohon</div>
+  <h1>Algoritma Kompresi<br><span>Kode Huffman</span></h1>
+  <p>Teknik kompresi data lossless yang menggunakan pohon biner untuk menghasilkan kode prefix yang optimal berdasarkan frekuensi karakter.</p>
+  <div class="hero-pills">
+    <span class="pill">Greedy Algorithm</span>
+    <span class="pill">Binary Tree</span>
+    <span class="pill">Prefix Code</span>
+    <span class="pill">Lossless Compression</span>
+    <span class="pill">David A. Huffman (1952)</span>
+  </div>
+</section>
+
+<main>
+
+<!-- MATERI -->
+<section id="materi">
+  <h2><span class="num">01</span> Konsep Dasar</h2>
+
+  <div class="card accent-left">
+    <h3>Apa itu Kode Huffman?</h3>
+    <p>Kode Huffman adalah metode kompresi data yang ditemukan oleh <strong>David A. Huffman</strong> pada tahun 1952. Ide dasarnya: karakter yang sering muncul diberi kode bit yang <strong>pendek</strong>, sementara karakter yang jarang muncul diberi kode bit yang <strong>panjang</strong>.</p>
+    <p>Prinsip ini memungkinkan total ukuran data yang dikompresi menjadi lebih kecil dari representasi ASCII standar (8 bit per karakter).</p>
+  </div>
+
+  <div class="card accent-warn">
+    <h3>Sifat Prefix Code</h3>
+    <p>Kode Huffman bersifat <strong>prefix-free</strong>: tidak ada kode karakter yang merupakan awalan (prefix) dari kode karakter lain. Ini memungkinkan dekoding dilakukan tanpa ambiguitas.</p>
+    <div class="code-block">Contoh prefix-free:
+A = 0     → bukan prefix dari kode lain
+B = 10    → "1" tidak muncul sebagai kode tersendiri  
+C = 110
+D = 111</div>
+  </div>
+
+  <div class="card">
+    <h3>Perbandingan Ukuran</h3>
+    <div class="formula">Rasio kompresi = (Total bit Huffman) / (Panjang string × 8) × 100%</div>
+    <p>Semakin kecil rasionya, semakin efisien kompresi yang dihasilkan.</p>
+  </div>
+</section>
+
+<!-- ALGORITMA -->
+<section id="algoritma">
+  <h2><span class="num">02</span> Langkah-Langkah Algoritma</h2>
+
+  <ol class="steps" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.25rem">
+    <li>
+      <div>
+        <strong>Hitung frekuensi tiap karakter</strong><br>
+        <span style="color:var(--muted);font-size:14px">Baca semua karakter dalam string, catat berapa kali tiap karakter muncul.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Buat simpul (node) untuk setiap karakter</strong><br>
+        <span style="color:var(--muted);font-size:14px">Setiap karakter menjadi simpul daun dengan nilai frekuensinya sebagai bobot.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Urutkan simpul berdasarkan frekuensi (ascending)</strong><br>
+        <span style="color:var(--muted);font-size:14px">Simpul dengan frekuensi terkecil berada di urutan pertama.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Gabungkan dua simpul dengan frekuensi terkecil</strong><br>
+        <span style="color:var(--muted);font-size:14px">Buat simpul induk baru dengan bobot = jumlah dua simpul tersebut. Simpul kiri = frekuensi terkecil.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Masukkan simpul baru ke antrian, ulangi langkah 3–4</strong><br>
+        <span style="color:var(--muted);font-size:14px">Terus gabungkan hingga hanya tersisa satu simpul (akar pohon).</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Tentukan kode tiap karakter dengan traversal pohon</strong><br>
+        <span style="color:var(--muted);font-size:14px">Cabang kiri = bit 0, cabang kanan = bit 1. Kode = urutan bit dari akar ke simpul daun.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Encode pesan menggunakan tabel kode yang dihasilkan</strong><br>
+        <span style="color:var(--muted);font-size:14px">Ganti setiap karakter dengan kode Huffman yang telah ditetapkan.</span>
+      </div>
+    </li>
+  </ol>
+
+  <div class="card accent-pink">
+    <h3>Aturan Pemberian Kode</h3>
+    <p>Saat menelusuri pohon dari akar ke daun:</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.5rem">
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <span style="background:rgba(110,231,183,.15);border:1px solid rgba(110,231,183,.3);border-radius:6px;padding:4px 12px;font-family:var(--font-mono);color:var(--accent);font-weight:600">0</span>
+        <span style="color:var(--muted);font-size:14px">= belok ke cabang kiri</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <span style="background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.3);border-radius:6px;padding:4px 12px;font-family:var(--font-mono);color:var(--accent3);font-weight:600">1</span>
+        <span style="color:var(--muted);font-size:14px">= belok ke cabang kanan</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulator">
+  <h2><span class="num">03</span> Simulator Interaktif</h2>
+  <p>Masukkan teks sembarang dan sistem akan membangun pohon Huffman serta menghasilkan kode secara otomatis.</p>
+
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="input-group" style="margin-bottom:1rem">
+      <label>Masukkan Teks</label>
+      <textarea id="sim-input" placeholder="Ketik teks di sini… contoh: MATEMATIKA DISKRIT">MATEMATIKA DISKRIT</textarea>
+    </div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" onclick="runHuffman()">▶ Hitung Huffman</button>
+      <button class="btn secondary" onclick="document.getElementById('sim-input').value='';clearOutput()">✕ Bersihkan</button>
+      <button class="btn secondary" onclick="loadPreset('ABRACADABRA')">Preset: ABRACADABRA</button>
+      <button class="btn secondary" onclick="loadPreset('ADA ADA DENGAN CINTA')">Preset: ADA ADA DENGAN CINTA</button>
+    </div>
+  </div>
+
+  <div id="sim-result" style="display:none">
+    <!-- Freq Table -->
+    <h3 style="margin-bottom:.6rem">① Tabel Frekuensi</h3>
+    <div id="freq-out"></div>
+
+    <!-- Stats -->
+    <div class="result-grid" id="stats-out"></div>
+
+    <!-- Tree -->
+    <h3 style="margin-bottom:.6rem">② Pohon Huffman</h3>
+    <p style="font-size:13px;color:var(--faint);margin-bottom:.5rem">Simpul hijau = daun (karakter), simpul ungu = simpul internal</p>
+    <div id="tree-out" class="tree-wrap"></div>
+
+    <!-- Code Table -->
+    <h3 style="margin-bottom:.6rem;margin-top:1rem">③ Tabel Kode Huffman</h3>
+    <div id="code-out"></div>
+
+    <!-- Encoded -->
+    <h3 style="margin-bottom:.6rem">④ Hasil Encoding</h3>
+    <div id="encoded-out" style="word-break:break-all;line-height:2;font-family:var(--font-mono);font-size:13px;color:var(--accent)"></div>
+  </div>
+</section>
+
+<!-- CONTOH SOAL -->
+<section id="contoh">
+  <h2><span class="num">04</span> Contoh Soal</h2>
+
+  <div class="example-tabs">
+    <button class="tab-btn active" onclick="showTab(0)">Soal 1</button>
+    <button class="tab-btn" onclick="showTab(1)">Soal 2</button>
+    <button class="tab-btn" onclick="showTab(2)">Soal 3</button>
+    <button class="tab-btn" onclick="showTab(3)">Soal 4</button>
+    <button class="tab-btn" onclick="showTab(4)">Soal 5</button>
+  </div>
+
+  <!-- Soal 1 -->
+  <div class="example-panel active" id="tab-0">
+    <div class="card accent-left">
+      <h3>Soal 1 – String "ABCB"</h3>
+      <p>Tentukan kode Huffman untuk string <strong>"ABCB"</strong>.</p>
+      <div class="tbl-wrap" style="margin:.75rem 0">
+        <table>
+          <thead><tr><th>Karakter</th><th>Frekuensi</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>1</td></tr>
+            <tr><td>B</td><td>2</td></tr>
+            <tr><td>C</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Proses pembangunan pohon:</strong></p>
+      <ol class="steps">
+        <li><div>Urutkan: A(1), C(1), B(2)</div></li>
+        <li><div>Gabungkan A+C → simpul baru: AC(2). Antrian: AC(2), B(2)</div></li>
+        <li><div>Gabungkan AC+B → akar: ABCB(4)</div></li>
+      </ol>
+      <p style="margin-top:.75rem"><strong>Kode yang dihasilkan:</strong></p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Karakter</th><th>Kode Huffman</th><th>Panjang</th></tr></thead>
+          <tbody>
+            <tr><td>B</td><td class="mono">0</td><td>1 bit</td></tr>
+            <tr><td>A</td><td class="mono">10</td><td>2 bit</td></tr>
+            <tr><td>C</td><td class="mono">11</td><td>2 bit</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:.75rem">Hasil encoding <strong>"ABCB"</strong> = <span class="badge">10</span> <span class="badge">0</span> <span class="badge">11</span> <span class="badge">0</span> = <span class="badge b">10011 0</span></p>
+      <p>Total bit Huffman: <strong>6 bit</strong> | ASCII: 4 × 8 = <strong>32 bit</strong> | Kompresi: <strong>81.25%</strong></p>
+    </div>
+  </div>
+
+  <!-- Soal 2 -->
+  <div class="example-panel" id="tab-1">
+    <div class="card accent-left">
+      <h3>Soal 2 – String "ABRACADABRA"</h3>
+      <p>Tentukan kode Huffman untuk string <strong>"ABRACADABRA"</strong> (11 karakter).</p>
+      <div class="tbl-wrap" style="margin:.75rem 0">
+        <table>
+          <thead><tr><th>Karakter</th><th>Frekuensi</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>5</td></tr>
+            <tr><td>B</td><td>2</td></tr>
+            <tr><td>R</td><td>2</td></tr>
+            <tr><td>C</td><td>1</td></tr>
+            <tr><td>D</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Proses pembangunan pohon:</strong></p>
+      <ol class="steps">
+        <li><div>Urutkan: C(1), D(1), B(2), R(2), A(5)</div></li>
+        <li><div>Gabungkan C+D → CD(2). Antrian: B(2), R(2), CD(2), A(5)</div></li>
+        <li><div>Gabungkan B+R → BR(4). Antrian: CD(2), A(5), BR(4)</div></li>
+        <li><div>Gabungkan CD+BR → BRCD(6). Antrian: A(5), BRCD(6)</div></li>
+        <li><div>Gabungkan A+BRCD → Akar(11)</div></li>
+      </ol>
+      <p style="margin-top:.75rem"><strong>Kode yang dihasilkan:</strong></p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Karakter</th><th>Kode Huffman</th><th>Frekuensi</th><th>Total bit</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td class="mono">0</td><td>5</td><td>5</td></tr>
+            <tr><td>B</td><td class="mono">100</td><td>2</td><td>6</td></tr>
+            <tr><td>R</td><td class="mono">101</td><td>2</td><td>6</td></tr>
+            <tr><td>C</td><td class="mono">110</td><td>1</td><td>3</td></tr>
+            <tr><td>D</td><td class="mono">111</td><td>1</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:.75rem">Total bit Huffman: <strong>23 bit</strong> | ASCII: 11 × 8 = <strong>88 bit</strong> | Efisiensi: <strong>73.9%</strong></p>
+    </div>
+  </div>
+
+  <!-- Soal 3 -->
+  <div class="example-panel" id="tab-2">
+    <div class="card accent-left">
+      <h3>Soal 3 – Pesan Sepanjang 100 Karakter</h3>
+      <p>Sebuah pesan 100 karakter dengan distribusi frekuensi berikut:</p>
+      <div class="tbl-wrap" style="margin:.75rem 0">
+        <table>
+          <thead><tr><th>Karakter</th><th>Frekuensi</th><th>Kode Huffman</th><th>Bit × Frekuensi</th></tr></thead>
+          <tbody>
+            <tr><td>a</td><td>45</td><td class="mono">0</td><td>45</td></tr>
+            <tr><td>b</td><td>13</td><td class="mono">101</td><td>39</td></tr>
+            <tr><td>c</td><td>12</td><td class="mono">100</td><td>36</td></tr>
+            <tr><td>d</td><td>16</td><td class="mono">111</td><td>48</td></tr>
+            <tr><td>e</td><td>9</td><td class="mono">1101</td><td>36</td></tr>
+            <tr><td>f</td><td>5</td><td class="mono">1100</td><td>20</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="formula">Total bit = 45 + 39 + 36 + 48 + 36 + 20 = 224 bit</div>
+      <p>Tanpa kompresi: 100 × 8 = <strong>800 bit</strong></p>
+      <p>Rasio kompresi: 224 / 800 = <strong>28% dari ukuran asli</strong> (hemat 72%)</p>
+    </div>
+  </div>
+
+  <!-- Soal 4 -->
+  <div class="example-panel" id="tab-3">
+    <div class="card accent-left">
+      <h3>Soal 4 – String "MATEMATIKA DISKRIT"</h3>
+      <p>Tentukan kode Huffman untuk string <strong>"MATEMATIKA DISKRIT"</strong>.</p>
+      <div class="tbl-wrap" style="margin:.75rem 0">
+        <table>
+          <thead><tr><th>Karakter</th><th>Frekuensi</th></tr></thead>
+          <tbody>
+            <tr><td>M</td><td>2</td></tr>
+            <tr><td>A</td><td>3</td></tr>
+            <tr><td>T</td><td>3</td></tr>
+            <tr><td>E</td><td>1</td></tr>
+            <tr><td>I</td><td>3</td></tr>
+            <tr><td>K</td><td>2</td></tr>
+            <tr><td>' '</td><td>1</td></tr>
+            <tr><td>D</td><td>1</td></tr>
+            <tr><td>S</td><td>1</td></tr>
+            <tr><td>R</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><em>Gunakan simulator di atas untuk melihat pohon dan kode lengkapnya secara visual!</em></p>
+      <div style="margin-top:.75rem">
+        <button class="btn" onclick="document.getElementById('sim-input').value='MATEMATIKA DISKRIT';runHuffman();document.getElementById('simulator').scrollIntoView({behavior:'smooth'})">
+          ▶ Jalankan di Simulator
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Soal 5 -->
+  <div class="example-panel" id="tab-4">
+    <div class="card accent-left">
+      <h3>Soal 5 – Dekoding Kode Huffman</h3>
+      <p>Diberikan tabel kode Huffman:</p>
+      <div class="tbl-wrap" style="margin:.75rem 0">
+        <table>
+          <thead><tr><th>Karakter</th><th>Kode</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td class="mono">00</td></tr>
+            <tr><td>B</td><td class="mono">010</td></tr>
+            <tr><td>C</td><td class="mono">011</td></tr>
+            <tr><td>D</td><td class="mono">10</td></tr>
+            <tr><td>E</td><td class="mono">11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Decode:</strong> <span class="badge b">010 00 10 11 00 011</span></p>
+      <p style="margin-top:.5rem"><strong>Proses decoding (traversal pohon):</strong></p>
+      <ol class="steps">
+        <li><div><code class="badge">010</code> → B</div></li>
+        <li><div><code class="badge">00</code> → A</div></li>
+        <li><div><code class="badge">10</code> → D</div></li>
+        <li><div><code class="badge">11</code> → E</div></li>
+        <li><div><code class="badge">00</code> → A</div></li>
+        <li><div><code class="badge">011</code> → C</div></li>
+      </ol>
+      <p style="margin-top:.75rem">Hasil decode: <strong>"BADEAC"</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- PEMBUKTIAN -->
+<section id="pembuktian">
+  <h2><span class="num">05</span> Pembuktian Manual</h2>
+  <p>Berikut pembuktian lengkap untuk string <strong>"ABRACADABRA"</strong> menggunakan rumus manual.</p>
+
+  <div class="card">
+    <h3>Langkah 1 – Tabel Frekuensi</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Karakter</th><th>Frekuensi (f)</th><th>Probabilitas p = f/n</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>5</td><td>5/11 ≈ 0.4545</td></tr>
+          <tr><td>B</td><td>2</td><td>2/11 ≈ 0.1818</td></tr>
+          <tr><td>R</td><td>2</td><td>2/11 ≈ 0.1818</td></tr>
+          <tr><td>C</td><td>1</td><td>1/11 ≈ 0.0909</td></tr>
+          <tr><td>D</td><td>1</td><td>1/11 ≈ 0.0909</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Langkah 2 – Proses Penggabungan (Priority Queue)</h3>
+    <div class="proof-step"><div class="proof-idx">i</div><div class="proof-text"><strong>Iterasi 1:</strong> Pilih 2 terkecil → C(1) dan D(1). Gabung → <code>CD(2)</code>. Antrian: B(2), R(2), CD(2), A(5)</div></div>
+    <div class="proof-step"><div class="proof-idx">ii</div><div class="proof-text"><strong>Iterasi 2:</strong> Pilih 2 terkecil → B(2) dan R(2). Gabung → <code>BR(4)</code>. Antrian: CD(2), A(5), BR(4)</div></div>
+    <div class="proof-step"><div class="proof-idx">iii</div><div class="proof-text"><strong>Iterasi 3:</strong> Pilih 2 terkecil → CD(2) dan BR(4). Gabung → <code>BRCD(6)</code>. Antrian: A(5), BRCD(6)</div></div>
+    <div class="proof-step"><div class="proof-idx">iv</div><div class="proof-text"><strong>Iterasi 4:</strong> Gabung A(5) dan BRCD(6) → <code>ABRCD(11)</code> = AKAR pohon</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Langkah 3 – Traversal Pohon → Kode</h3>
+    <div class="code-block">        ABRCD(11)
+       /         \
+     A(5)      BRCD(6)
+      0         /     \
+            BR(4)    CD(2)
+            /   \    /   \
+          B(2) R(2) C(1) D(1)
+          100  101  110  111</div>
+    <p style="margin-top:.75rem">Cabang kiri = <strong>0</strong>, cabang kanan = <strong>1</strong></p>
+  </div>
+
+  <div class="card">
+    <h3>Langkah 4 – Verifikasi Total Bit</h3>
+    <div class="formula">
+      Total bit = Σ (frekuensi × panjang kode)<br><br>
+      = (5 × 1) + (2 × 3) + (2 × 3) + (1 × 3) + (1 × 3)<br>
+      = 5 + 6 + 6 + 3 + 3<br>
+      = <strong>23 bit</strong>
+    </div>
+    <p>Tanpa kompresi: 11 karakter × 8 bit = <strong>88 bit</strong></p>
+    <p>Penghematan: 88 − 23 = <strong>65 bit</strong> (hemat <strong>73.86%</strong>)</p>
+  </div>
+
+  <div class="card">
+    <h3>Langkah 5 – Entopi Shannon (Batas Teoritis)</h3>
+    <div class="formula">H = −Σ p(x) × log₂ p(x)</div>
+    <div class="code-block">H = −[ (5/11)×log₂(5/11) + (2/11)×log₂(2/11) × 2 + (1/11)×log₂(1/11) × 2 ]
+  = −[ 0.4545 × (−1.1375) + 2 × 0.1818 × (−2.459) + 2 × 0.0909 × (−3.459) ]
+  = −[ −0.517 + (−0.894) + (−0.629) ]
+  ≈ 2.04 bit/karakter
+
+Rata-rata panjang kode Huffman = 23/11 ≈ 2.09 bit/karakter
+→ Hampir mencapai batas entori optimal! ✓</div>
+  </div>
+</section>
+
+<!-- REFERENSI -->
+<section>
+  <h2><span class="num">06</span> Referensi & Informasi</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem">
+    <div class="card">
+      <h3>Identitas Pembuat</h3>
+      <p style="font-size:14px;margin:0">
+        <span style="color:var(--muted)">Nama:</span> <strong>Nisriin Arafat Abdurrahman</strong><br>
+        <span style="color:var(--muted)">Mata Kuliah:</span> Matematika Diskrit<br>
+        <span style="color:var(--muted)">Semester:</span> 2<br>
+        <span style="color:var(--muted)">Jurusan:</span> Pendidikan Sistem dan Teknologi Informasi
+      </p>
+    </div>
+    <div class="card">
+      <h3>Tentang Algoritma</h3>
+      <p style="font-size:14px;margin:0">
+        Huffman Coding dikembangkan <strong>David A. Huffman</strong> (1952) sebagai solusi tugas akhir MIT. Digunakan dalam: <strong>ZIP, GZIP, JPEG, MP3, PDF</strong>. Termasuk algoritma <em>greedy</em> yang menghasilkan kode prefix optimal.
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Website Matematika Diskrit · Kode Huffman · Dibuat untuk tugas kuliah · Semester 2 PSTI</p>
+</footer>
+
+<script>
+// ── HUFFMAN CORE ──────────────────────────────────────────────────
+class HNode {
+  constructor(ch, freq, left=null, right=null) {
+    this.ch=ch; this.freq=freq; this.left=left; this.right=right;
+  }
+}
+
+function buildHuffman(text) {
+  const freq = {};
+  for (const c of text) freq[c] = (freq[c]||0)+1;
+  let pq = Object.entries(freq).map(([ch,f])=>new HNode(ch,f));
+  if (pq.length===0) return null;
+  if (pq.length===1) {
+    const [n]=pq;
+    return { root: new HNode(null, n.freq, n, null), freq };
+  }
+  while (pq.length>1) {
+    pq.sort((a,b)=>a.freq-b.freq||(a.ch||'').localeCompare(b.ch||''));
+    const left=pq.shift(), right=pq.shift();
+    pq.push(new HNode(null, left.freq+right.freq, left, right));
+  }
+  return { root: pq[0], freq };
+}
+
+function getCodes(root) {
+  const codes={};
+  if(!root) return codes;
+  function traverse(node, code) {
+    if(!node.left && !node.right) { codes[node.ch]=code||'0'; return; }
+    if(node.left) traverse(node.left, code+'0');
+    if(node.right) traverse(node.right, code+'1');
+  }
+  traverse(root,'');
+  return codes;
+}
+
+// ── UI ───────────────────────────────────────────────────────────
+function loadPreset(s) {
+  document.getElementById('sim-input').value=s;
+  runHuffman();
+}
+
+function clearOutput() {
+  document.getElementById('sim-result').style.display='none';
+}
+
+function runHuffman() {
+  const text = document.getElementById('sim-input').value;
+  if (!text.trim()) return;
+
+  const { root, freq } = buildHuffman(text);
+  const codes = getCodes(root);
+
+  // Show result panel
+  document.getElementById('sim-result').style.display='block';
+
+  // ① Freq table
+  const sortedFreq = Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+  let freqHTML = `<div class="tbl-wrap"><table><thead><tr><th>Karakter</th><th>Frekuensi</th><th>Kode Huffman</th><th>Panjang</th></tr></thead><tbody>`;
+  for (const [ch,f] of sortedFreq) {
+    const code = codes[ch]||'-';
+    freqHTML += `<tr><td><strong>${ch==' '?'[spasi]':ch}</strong></td><td>${f}</td><td class="mono">${code}</td><td>${code.length} bit</td></tr>`;
+  }
+  freqHTML += '</tbody></table></div>';
+  document.getElementById('freq-out').innerHTML = freqHTML;
+
+  // Stats
+  const totalBitsH = Object.entries(codes).reduce((s,[ch,c])=>s+(freq[ch]*c.length),0);
+  const totalBitsA = text.length*8;
+  const savings = (((totalBitsA-totalBitsH)/totalBitsA)*100).toFixed(1);
+  document.getElementById('stats-out').innerHTML = `
+    <div class="result-card"><div class="label">Panjang string</div><div class="value">${text.length}</div></div>
+    <div class="result-card"><div class="label">Jumlah karakter unik</div><div class="value">${Object.keys(freq).length}</div></div>
+    <div class="result-card"><div class="label">Total bit Huffman</div><div class="value">${totalBitsH}</div></div>
+    <div class="result-card"><div class="label">Total bit ASCII</div><div class="value">${totalBitsA}</div></div>
+    <div class="result-card"><div class="label">Penghematan</div><div class="value">${savings}%</div></div>
+    <div class="result-card"><div class="label">Rata-rata bit/karakter</div><div class="value">${(totalBitsH/text.length).toFixed(2)}</div></div>
+  `;
+
+  // ② Tree
+  drawTree(root, codes);
+
+  // ③ Code table (sorted by code length)
+  const sortedCodes = Object.entries(codes).sort((a,b)=>a[1].length-b[1].length);
+  let codeHTML = `<div class="tbl-wrap"><table><thead><tr><th>Karakter</th><th>Frekuensi</th><th>Kode Huffman</th><th>Panjang</th><th>Bit Digunakan</th></tr></thead><tbody>`;
+  for (const [ch,code] of sortedCodes) {
+    codeHTML += `<tr><td><strong>${ch==' '?'[spasi]':ch}</strong></td><td>${freq[ch]}</td><td class="mono">${code}</td><td>${code.length}</td><td>${freq[ch]*code.length}</td></tr>`;
+  }
+  codeHTML += `<tr style="border-top:1px solid var(--border)"><td colspan="4"><strong>Total</strong></td><td><strong>${totalBitsH} bit</strong></td></tr>`;
+  codeHTML += '</tbody></table></div>';
+  document.getElementById('code-out').innerHTML = codeHTML;
+
+  // ④ Encoded
+  const encoded = [...text].map(c=>`<span title="${c==' '?'[spasi]':c}">${codes[c]}</span> `).join('');
+  document.getElementById('encoded-out').innerHTML = encoded;
+}
+
+// ── TREE DRAWING ─────────────────────────────────────────────────
+function drawTree(root, codes) {
+  if(!root) return;
+  const W=820, R=22;
+  const positions={};
+  let nodeId=0;
+
+  function assignPos(node, depth, left, right) {
+    if(!node) return;
+    const id=nodeId++;
+    node._id=id;
+    const mid=(left+right)/2;
+    positions[id]={x:mid,y:depth*70+40};
+    if(node.left) assignPos(node.left, depth+1, left, mid);
+    if(node.right) assignPos(node.right, depth+1, mid, right);
+  }
+  assignPos(root,0,0,W);
+
+  // compute height
+  function maxDepth(n,d=0){
+    if(!n) return d;
+    return Math.max(maxDepth(n.left,d+1),maxDepth(n.right,d+1));
+  }
+  const depth=maxDepth(root);
+  const H=depth*70+90;
+
+  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // draw edges
+  function drawEdges(node) {
+    if(!node) return;
+    if(node.left) {
+      const p=positions[node._id], c=positions[node.left._id];
+      svg+=`<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" class="tree-link"/>`;
+      const mx=(p.x+c.x)/2-8, my=(p.y+c.y)/2;
+      svg+=`<text x="${mx}" y="${my}" class="tree-label">0</text>`;
+      drawEdges(node.left);
+    }
+    if(node.right) {
+      const p=positions[node._id], c=positions[node.right._id];
+      svg+=`<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" class="tree-link"/>`;
+      const mx=(p.x+c.x)/2+4, my=(p.y+c.y)/2;
+      svg+=`<text x="${mx}" y="${my}" class="tree-label">1</text>`;
+      drawEdges(node.right);
+    }
+  }
+  drawEdges(root);
+
+  // draw nodes
+  function drawNodes(node) {
+    if(!node) return;
+    const {x,y}=positions[node._id];
+    const isLeaf=!node.left && !node.right;
+    const fill=isLeaf?'rgba(110,231,183,.18)':'rgba(129,140,248,.15)';
+    const stroke=isLeaf?'#6ee7b7':'#818cf8';
+    svg+=`<circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+    if(isLeaf) {
+      const label=node.ch===' '?'⎵':node.ch;
+      svg+=`<text x="${x}" y="${y-5}" text-anchor="middle" fill="#e2e8f0" font-family="DM Mono,monospace" font-size="12" font-weight="500">${label}</text>`;
+      svg+=`<text x="${x}" y="${y+9}" text-anchor="middle" fill="#94a3b8" font-family="DM Mono,monospace" font-size="10">${node.freq}</text>`;
+    } else {
+      svg+=`<text x="${x}" y="${y+4}" text-anchor="middle" fill="#818cf8" font-family="DM Mono,monospace" font-size="11">${node.freq}</text>`;
+    }
+    drawNodes(node.left);
+    drawNodes(node.right);
+  }
+  drawNodes(root);
+
+  svg+='</svg>';
+  document.getElementById('tree-out').innerHTML=svg;
+}
+
+// ── TABS ─────────────────────────────────────────────────────────
+function showTab(idx) {
+  document.querySelectorAll('.example-panel').forEach((p,i)=>{
+    p.classList.toggle('active',i===idx);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+  });
+}
+
+// auto run on load
+window.addEventListener('load',()=>runHuffman());
+</script>
+</body>
+</html>
